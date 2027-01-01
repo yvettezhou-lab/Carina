@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { ReflectionBreakdown, ReflectionTrendPoint } from '@/services/statistics';
 
+const CHART_COLORS = ['#174a78', '#3976a8', '#65a0c8', '#83bdc9', '#a8d3df', '#6c8ca8'];
+
 type Props =
   | { mode: 'category' | 'account' | 'person'; chartType: 'donut' | 'bar'; data: ReflectionBreakdown[]; selectedId?: string; onSelect: (id: string) => void; onToggleChart: () => void }
   | { mode: 'trend'; chartType: 'bar'; data: ReflectionTrendPoint[]; selectedId?: string; onSelect: (id: string) => void; onToggleChart: () => void };
@@ -16,7 +18,7 @@ function Donut({ data, selectedId, onSelect, onToggleChart }: { data: Reflection
     return { ...item, start, end: cursor, index };
   });
   const background = segments.length
-    ? `conic-gradient(${segments.map((s) => `${['#174a78', '#3976a8', '#65a0c8', '#83bdc9', '#a8d3df', '#6c8ca8'][s.index]} ${s.start * 100}% ${s.end * 100}%`).join(',')})`
+    ? `conic-gradient(${segments.map((s) => `${CHART_COLORS[s.index % CHART_COLORS.length]} ${s.start * 100}% ${s.end * 100}%`).join(',')})`
     : 'rgba(47,111,159,.12)';
 
   return (
@@ -32,7 +34,7 @@ function Donut({ data, selectedId, onSelect, onToggleChart }: { data: Reflection
           <div className="empty"><span className="empty-script">A quiet month</span><p>No spending recorded yet.</p></div>
         ) : visibleData.map((item) => (
           <button className={`reflection-breakdown-row ${selectedId === item.id ? 'selected' : ''}`} key={item.id} onClick={() => onSelect(item.id)}>
-            <span><i className="reflection-swatch" />{item.name}</span>
+            <span><i className="reflection-swatch" style={{ backgroundColor: CHART_COLORS[data.findIndex((entry) => entry.id === item.id) % CHART_COLORS.length] }} />{item.name}</span>
             <strong>¥{item.amount.toFixed(2)}</strong>
           </button>
         ))}
