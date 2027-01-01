@@ -6,39 +6,6 @@ import { ensureSeedData } from '@/services/seed';
 import './styles.css';
 import './quick-entry-fix.css';
 
-// Centralized PWA update lifecycle: check on launch and reload when a new worker takes control.
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  const hadController = Boolean(navigator.serviceWorker.controller);
-  let reloaded = false;
-
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController || reloaded) return;
-    reloaded = true;
-    window.location.reload();
-  });
-
-  let registration: ServiceWorkerRegistration | undefined;
-  let updateInFlight = false;
-  const checkForUpdates = async () => {
-    if (document.visibilityState === 'hidden' || updateInFlight) return;
-    updateInFlight = true;
-    try {
-      registration ??= await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
-      await registration.update();
-    } catch (error) {
-      console.warn('Carina update check failed', error);
-    } finally {
-      updateInFlight = false;
-    }
-  };
-  window.addEventListener('load', () => { void checkForUpdates(); }, { once: true });
-  window.addEventListener('pageshow', () => { void checkForUpdates(); });
-  window.addEventListener('focus', () => { void checkForUpdates(); });
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void checkForUpdates();
-  });
-  window.setInterval(() => { void checkForUpdates(); }, 5 * 60 * 1000);
-}
 
 class AppErrorBoundary extends React.Component<React.PropsWithChildren, { error: boolean }> {
   state = { error: false };
